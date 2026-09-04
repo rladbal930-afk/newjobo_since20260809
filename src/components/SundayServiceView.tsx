@@ -34,16 +34,16 @@ export const SundayServiceView: React.FC<SundayServiceViewProps> = ({
 
   // Extract praise songs by category with requested fallback messages
   const defaultPrepSongs = [
-    { category: '준비찬양' as const, songNumber: '곡명 1', title: '찬양단 준비찬양 곡명 적어주세요' },
-    { category: '준비찬양' as const, songNumber: '곡명 2', title: '찬양단 준비찬양 곡명 적어주세요' },
-    { category: '준비찬양' as const, songNumber: '곡명 3', title: '찬양단 준비찬양 곡명 적어주세요' },
+    { category: '준비찬양' as const, songNumber: '곡명 1', title: '찬양단 준비찬양 적으시면 됩니다' },
+    { category: '준비찬양' as const, songNumber: '곡명 2', title: '찬양단 준비찬양 적으시면 됩니다' },
+    { category: '준비찬양' as const, songNumber: '곡명 3', title: '찬양단 준비찬양 적으시면 됩니다' },
   ];
 
   const rawPrepSongs = content.praiseSongs.filter(s => s.category === '준비찬양');
   const prepPraiseSongs = (rawPrepSongs.length > 0 ? rawPrepSongs : defaultPrepSongs).map((s, idx) => ({
     ...s,
     songNumber: s.songNumber || `곡명 ${idx + 1}`,
-    title: (s.title && s.title.trim() && s.title !== '로딩중...') ? s.title : '찬양단 준비찬양 곡명 적어주세요'
+    title: (s.title && s.title.trim() && s.title !== '로딩중...') ? s.title : '찬양단 준비찬양 적으시면 됩니다'
   }));
 
   const otherPraiseSongs = content.praiseSongs.filter(s => s.category !== '준비찬양');
@@ -51,12 +51,12 @@ export const SundayServiceView: React.FC<SundayServiceViewProps> = ({
   const openingHymnRaw = otherPraiseSongs.find(s => s.category === '개회찬송')?.title;
   const openingHymn = (openingHymnRaw && openingHymnRaw.trim() && openingHymnRaw !== '로딩중...')
     ? openingHymnRaw
-    : '총무님 개회찬송 곡 명 적어주세요';
+    : '총무님 개회찬양 적으시면 됩니다';
 
   const congregationalPraiseRaw = otherPraiseSongs.find(s => s.category === '전체찬송')?.title;
   const congregationalPraise = (congregationalPraiseRaw && congregationalPraiseRaw.trim() && congregationalPraiseRaw !== '로딩중...')
     ? congregationalPraiseRaw
-    : '목사님 전체 찬양 곡 명 적어주세요';
+    : '목사님 전체찬양 적으시면 됩니다';
 
   // Helper to extract clean scripture title
   const getScriptureTitle = () => {
@@ -323,7 +323,7 @@ export const SundayServiceView: React.FC<SundayServiceViewProps> = ({
                   <span className="font-semibold text-slate-600">{officer.role}</span>
                   <div className="text-right">
                     <span className="font-bold text-blue-950">{officer.currentWeekName}</span>
-                    <span className="text-slate-400 text-xs ml-2">(다음주 예배위원: {officer.nextWeekName})</span>
+                    <span className="text-slate-400 text-xs ml-2">(다음주 : {officer.nextWeekName})</span>
                   </div>
                 </div>
               ))}
@@ -339,11 +339,11 @@ export const SundayServiceView: React.FC<SundayServiceViewProps> = ({
 
             <div className="space-y-2.5 text-xs sm:text-sm">
               <div className="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-100">
-                <span className="font-semibold text-slate-600">주일 본당 청소</span>
+                <span className="font-semibold text-slate-600">금주</span>
                 <div className="text-right">
                   <span className="font-bold text-blue-950">{sundayCleaning?.currentWeekName || '조미영 집사'}</span>
                   <span className="text-slate-400 text-xs ml-2">
-                    (다음주 본당 청소: {sundayCleaning?.nextWeekName || '-'})
+                    (다음주 : {sundayCleaning?.nextWeekName || '-'})
                   </span>
                 </div>
               </div>

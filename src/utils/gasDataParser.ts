@@ -99,11 +99,11 @@ export function parseGasResponse(json: any, fallbackData: Partial<FullBulletinDa
       scripture: '성경 본문',
       scriptureText: '구글 시트에서 주보 데이터를 불러오는 중입니다 (로딩중...)',
       praiseSongs: [
-        { category: '준비찬양', songNumber: '준비찬양 1', title: '찬양단 준비찬양 곡명 적어주세요' },
-        { category: '준비찬양', songNumber: '준비찬양 2', title: '찬양단 준비찬양 곡명 적어주세요' },
-        { category: '준비찬양', songNumber: '준비찬양 3', title: '찬양단 준비찬양 곡명 적어주세요' },
-        { category: '개회찬송', songNumber: '개회찬송', title: '총무님 개회찬송 곡 명 적어주세요' },
-        { category: '전체찬송', songNumber: '전체찬송', title: '목사님 전체 찬양 곡 명 적어주세요' },
+        { category: '준비찬양', songNumber: '준비찬양 1', title: '찬양단 준비찬양 적으시면 됩니다' },
+        { category: '준비찬양', songNumber: '준비찬양 2', title: '찬양단 준비찬양 적으시면 됩니다' },
+        { category: '준비찬양', songNumber: '준비찬양 3', title: '찬양단 준비찬양 적으시면 됩니다' },
+        { category: '개회찬송', songNumber: '개회찬송', title: '총무님 개회찬양 적으시면 됩니다' },
+        { category: '전체찬송', songNumber: '전체찬송', title: '목사님 전체찬양 적으시면 됩니다' },
       ],
       announcements: [
         '구글 시트에서 교회 소식을 불러오는 중입니다 (로딩중...)',
@@ -325,20 +325,20 @@ export function parseGasResponse(json: any, fallbackData: Partial<FullBulletinDa
       if (key.includes('곡명') || key.includes('준비찬양') || key.includes('준비')) {
         prepSongs.push({
           category: '준비찬양',
-          title: value.trim() ? value : '찬양단 준비찬양 곡명 적어주세요',
+          title: value.trim() ? value : '찬양단 준비찬양 적으시면 됩니다',
           songNumber: key || `준비찬양 ${prepSongs.length + 1}`,
           notes: detail
         });
-      } else if (key.includes('개회찬송') || key.includes('개회')) {
+      } else if (key.includes('개회찬송') || key.includes('개회찬양') || key.includes('개회')) {
         otherPraiseSongs.push({
           category: '개회찬송',
-          title: value.trim() ? value : '총무님 개회찬송 곡 명 적어주세요',
+          title: value.trim() ? value : '총무님 개회찬양 적으시면 됩니다',
           songNumber: detail || '개회찬송',
         });
       } else if (key.includes('전체찬양') || key.includes('전체찬송') || key.includes('전체')) {
         otherPraiseSongs.push({
           category: '전체찬송',
-          title: value.trim() ? value : '목사님 전체 찬양 곡 명 적어주세요',
+          title: value.trim() ? value : '목사님 전체찬양 적으시면 됩니다',
           songNumber: detail || '전체찬송',
         });
       } else if (key.includes('본문 내용') || key.includes('본문내용') || key.includes('말씀내용') || key.includes('말씀 내용') || key.includes('본문 텍스트') || key.includes('본문전문') || key.toLowerCase().includes('b7')) {
@@ -422,9 +422,9 @@ export function parseGasResponse(json: any, fallbackData: Partial<FullBulletinDa
     // Ensure default prep songs if none were found
     if (prepSongs.length === 0) {
       prepSongs.push(
-        { category: '준비찬양', songNumber: '준비찬양 1', title: '찬양단 준비찬양 곡명 적어주세요' },
-        { category: '준비찬양', songNumber: '준비찬양 2', title: '찬양단 준비찬양 곡명 적어주세요' },
-        { category: '준비찬양', songNumber: '준비찬양 3', title: '찬양단 준비찬양 곡명 적어주세요' },
+        { category: '준비찬양', songNumber: '준비찬양 1', title: '찬양단 준비찬양 적으시면 됩니다' },
+        { category: '준비찬양', songNumber: '준비찬양 2', title: '찬양단 준비찬양 적으시면 됩니다' },
+        { category: '준비찬양', songNumber: '준비찬양 3', title: '찬양단 준비찬양 적으시면 됩니다' },
       );
     }
 
@@ -433,14 +433,14 @@ export function parseGasResponse(json: any, fallbackData: Partial<FullBulletinDa
       otherPraiseSongs.push({
         category: '개회찬송',
         songNumber: '개회찬송',
-        title: '총무님 개회찬송 곡 명 적어주세요',
+        title: '총무님 개회찬양 적으시면 됩니다',
       });
     }
     if (!otherPraiseSongs.some(s => s.category === '전체찬송')) {
       otherPraiseSongs.push({
         category: '전체찬송',
         songNumber: '전체찬송',
-        title: '목사님 전체 찬양 곡 명 적어주세요',
+        title: '목사님 전체찬양 적으시면 됩니다',
       });
     }
 

@@ -14,12 +14,12 @@ export const PrintBulletin: React.FC<PrintBulletinProps> = ({ churchName, conten
   const openingHymnRaw = otherPraise.find(s => s.category === '개회찬송')?.title;
   const openingHymn = (openingHymnRaw && openingHymnRaw.trim() && openingHymnRaw !== '로딩중...')
     ? openingHymnRaw
-    : '총무님 개회찬송 곡 명 적어주세요';
+    : '총무님 개회찬양 적으시면 됩니다';
 
   const congregationalPraiseRaw = otherPraise.find(s => s.category === '전체찬송')?.title;
   const congregationalPraise = (congregationalPraiseRaw && congregationalPraiseRaw.trim() && congregationalPraiseRaw !== '로딩중...')
     ? congregationalPraiseRaw
-    : '목사님 전체 찬양 곡 명 적어주세요';
+    : '목사님 전체찬양 적으시면 됩니다';
 
   return (
     <div className="hidden print:block print:p-0 text-black font-serif bg-white text-xs leading-relaxed">
