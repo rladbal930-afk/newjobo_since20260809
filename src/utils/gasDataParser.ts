@@ -31,39 +31,11 @@ function formatDateString(dateStr: string): string {
   return dateStr;
 }
 
-function calculateWedPresider(dateStr: string, existing?: string): string {
-  let dayNum = 0;
-  if (dateStr) {
-    const match = dateStr.match(/(\d{1,2})일/);
-    if (match) {
-      dayNum = parseInt(match[1], 10);
-    } else {
-      const match2 = dateStr.match(/[\/\-](\d{1,2})(?:[\/\-\s]|$)/);
-      if (match2) {
-        dayNum = parseInt(match2[1], 10);
-      } else {
-        const d = new Date(dateStr);
-        if (!isNaN(d.getTime())) {
-          dayNum = d.getDate();
-        }
-      }
-    }
-  }
-
-  if (dayNum > 0) {
-    const weekNum = Math.ceil(dayNum / 7);
-    if (weekNum === 1) return '김유미 강도사';
-    if (weekNum === 2) return '정주열 목사';
-    if (weekNum === 3) return '연결';
-    if (weekNum === 4) return '정주열 목사';
-    if (weekNum >= 5) return '정주열 목사';
-  }
-
+function normalizeWedPresider(existing?: string): string {
   if (existing && existing.trim() && existing !== '-' && existing !== '로딩중...') {
     return existing.trim();
   }
-
-  return '정주열 목사';
+  return '';
 }
 
 export function parseGasResponse(json: any, fallbackData: Partial<FullBulletinData> = {}): FullBulletinData {
@@ -171,18 +143,19 @@ export function parseGasResponse(json: any, fallbackData: Partial<FullBulletinDa
         const dateFormatted = formatDateString(rawDate || '');
         const rawTypeStr = (rawType || '').toString().trim();
         const isWed = rawTypeStr.includes('수요') || dateFormatted.includes('수요일') || dateFormatted.includes('수)');
-        const serviceTypeResolved = isWed ? '수요예배' : '주일예배';
+        const serviceTypeResolved = rawTypeStr || (isWed ? '수요예배' : '주일예배');
 
-        const wedPresiderCalculated = isWed ? calculateWedPresider(dateFormatted, presider ? presider.toString() : '') : '';
+        const presiderStr = (presider || '').toString().trim();
+        const wedPresiderResolved = isWed ? normalizeWedPresider(presiderStr) : '';
 
         return {
           date: dateFormatted,
           serviceType: serviceTypeResolved,
-          presider: isWed ? wedPresiderCalculated : (presider || '').toString().trim(),
+          presider: isWed ? (wedPresiderResolved || presiderStr) : presiderStr,
           prayer: (prayer || '').toString().trim(),
           offering: (offering || '').toString().trim(),
           praiseLeader: (praiseLeader || '').toString().trim(),
-          wedPresider: wedPresiderCalculated,
+          wedPresider: wedPresiderResolved,
           cleaning: (cleaningVal || '').toString().trim(),
         };
       }).filter((m: MainSheetRow) => m.date || m.presider);
@@ -190,20 +163,21 @@ export function parseGasResponse(json: any, fallbackData: Partial<FullBulletinDa
     } else {
       mainInfo = rawMain.map((row: any) => {
         const dateFormatted = formatDateString(row['날짜'] || row['일자'] || row['date'] || '');
-        const rawType = (row['예배유형'] || row['구분'] || row['serviceType'] || '').toString();
+        const rawType = (row['예배유형'] || row['구분'] || row['serviceType'] || '').toString().trim();
         const isWed = rawType.includes('수요') || dateFormatted.includes('수요일') || dateFormatted.includes('수)');
-        const serviceTypeResolved = isWed ? '수요예배' : '주일예배';
+        const serviceTypeResolved = rawType || (isWed ? '수요예배' : '주일예배');
         const presider = (row['사회자'] || row['사회'] || row['presider'] || '').toString().trim();
-        const wedPresiderCalculated = isWed ? calculateWedPresider(dateFormatted, row['수요사회자'] || row['수요사회'] || row['wedPresider'] || presider) : '';
+        const wedRaw = (row['수요사회자'] || row['수요사회'] || row['wedPresider'] || presider || '').toString().trim();
+        const wedPresiderResolved = isWed ? normalizeWedPresider(wedRaw) : '';
 
         return {
           date: dateFormatted,
           serviceType: serviceTypeResolved,
-          presider: isWed ? wedPresiderCalculated : presider,
+          presider: isWed ? (wedPresiderResolved || presider) : presider,
           prayer: (row['기도자'] || row['대표기도'] || row['prayer'] || '').toString().trim(),
           offering: (row['봉헌위원'] || row['봉헌자'] || row['봉헌'] || row['offering'] || '').toString().trim(),
           praiseLeader: (row['찬양인도자'] || row['찬양인도'] || row['praiseLeader'] || '').toString().trim(),
-          wedPresider: wedPresiderCalculated,
+          wedPresider: wedPresiderResolved,
           cleaning: (row['청소'] || row['본당청소'] || row['주일 본당 청소'] || row['본당 청소'] || row['cleaning'] || '').toString().trim(),
         };
       });
@@ -257,10 +231,38 @@ export function parseGasResponse(json: any, fallbackData: Partial<FullBulletinDa
     return m.serviceType?.includes('수요') || m.date?.includes('수요일') || m.date?.includes('수)');
   });
 
-  // Calculate Wednesday presider according to N-th Wednesday of the month rules
-  wedMainRows.forEach(m => {
-    m.wedPresider = calculateWedPresider(m.date, m.wedPresider || m.presider);
-    m.presider = m.wedPresider;
+  // Extract Wednesday presider roster from '명단' Sheet (Column E / index 4) as fallback only when '메인' is empty
+  let wedRoster: string[] = [];
+  if (Array.isArray(rawMembers) && rawMembers.length > 0) {
+    if (Array.isArray(rawMembers[0])) {
+      const headers: string[] = rawMembers[0].map((h: any) => (h || '').toString().trim());
+      const findIdx = (keywords: string[]) => headers.findIndex(h => keywords.some(k => h.includes(k)));
+      let wedIdx = findIdx(['수요사회', '수요']);
+      if (wedIdx === -1) wedIdx = 4;
+
+      wedRoster = rawMembers.slice(1)
+        .map(r => (r[wedIdx] || '').toString().trim())
+        .filter(name => name.length > 0 && name !== '-' && !name.includes('수요'));
+    } else {
+      wedRoster = rawMembers
+        .map((row: any) => (row['수요사회'] || row['수요사회자'] || row['E'] || '').toString().trim())
+        .filter(name => name.length > 0 && name !== '-' && !name.includes('수요'));
+    }
+  }
+
+  // Only fill from '명단' 수요사회 roster if '메인' row itself is empty
+  wedMainRows.forEach((m, idx) => {
+    const directVal = normalizeWedPresider(m.wedPresider || m.presider);
+    if (directVal) {
+      m.wedPresider = directVal;
+      m.presider = directVal;
+    } else if (wedRoster.length > 0) {
+      const fallbackVal = wedRoster[idx % wedRoster.length];
+      m.wedPresider = fallbackVal;
+      m.presider = fallbackVal;
+    } else {
+      m.wedPresider = m.presider || '-';
+    }
   });
 
   const wedMainRow = wedMainRows[0] || mainInfo.find(m => m.serviceType?.includes('수요')) || defaultData.mainInfo[0];

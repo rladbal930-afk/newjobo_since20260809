@@ -110,7 +110,8 @@ export default function App() {
       if (!cleanUrl.includes('api=true')) {
         cleanUrl += cleanUrl.includes('?') ? '&api=true' : '?api=true';
       }
-      const response = await fetch(cleanUrl);
+      const fetchUrl = `${cleanUrl}&_t=${Date.now()}`;
+      const response = await fetch(fetchUrl, { cache: 'no-store' });
       const json = await response.json();
 
       if (json && (json.status === 'success' || json.data || json.main || json.mainInfo || json.content || json.bulletinContent)) {
